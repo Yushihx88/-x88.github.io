@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信账号解封服务平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+            transition: all 0.3s ease;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #07c160, #06ad56);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.1s;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        /* 自测工具 */
+        .check-tool {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.15s;
+        }
+        .check-tool h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .check-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .check-option {
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .check-option:hover {
+            border-color: #07c160;
+            background: #f0fdf4;
+        }
+        .check-option.selected {
+            border-color: #07c160;
+            background: #e6f7ef;
+            color: #07c160;
+            font-weight: bold;
+        }
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(7, 193, 96, 0.3);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        .check-result {
+            display: none;
+            padding: 15px;
+            background: #e6f7ef;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .service-list {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .service-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #07c160;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            overflow: hidden;
+        }
+        .service-card:nth-child(1) {
+            animation: fadeIn 0.6s ease forwards 0.2s;
+        }
+        .service-card:nth-child(2) {
+            animation: fadeIn 0.6s ease forwards 0.3s;
+        }
+        .service-card:nth-child(3) {
+            animation: fadeIn 0.6s ease forwards 0.4s;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            border-left-color: #06ad56;
+        }
+        .service-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .price {
+            color: #e74c3c;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .service-desc {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 0;
+        }
+        .service-card.expanded .service-desc {
+            max-height: 100px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+        }
+        /* 处理流程 */
+        .process-section {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.45s;
+        }
+        .process-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+        .process-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .process-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: #eee;
+            z-index: 1;
+        }
+        .step {
+            text-align: center;
+            z-index: 2;
+            flex: 1;
+            padding: 0 5px;
+        }
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #07c160;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+        .step-text {
+            font-size: 13px;
+            color: #666;
+        }
+        /* 收款按钮区域 */
+        .payment-section {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.5s;
+        }
+        .payment-section h3 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+        .payment-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .pay-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .link-btn {
+            background: linear-gradient(135deg, #1677ff, #0d55c9);
+        }
+        .link-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(22, 119, 255, 0.3);
+        }
+        .qrcode-btn {
+            background: linear-gradient(135deg, #07c160, #06ad56);
+        }
+        .qrcode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(7, 193, 96, 0.3);
+        }
+        .tip-text {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+        }
+        /* 进度查询 */
+        .query-section {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.55s;
+        }
+        .query-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .query-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .query-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f5f7fa;
+            color: #333;
+            outline: none;
+        }
+        .query-form input:focus {
+            border-color: #07c160;
+            box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.1);
+        }
+        .query-form button {
+            padding: 12px 24px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .query-form button:hover {
+            background: #06ad56;
+        }
+        /* 进度展示 */
+        .progress-result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fefe;
+            border-radius: 10px;
+        }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: #ccc;
+            z-index: 1;
+        }
+        .progress-step {
+            text-align: center;
+            z-index: 2;
+            flex: 1;
+        }
+        .progress-step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 12px;
+            border: 2px solid #ccc;
+            background: white;
+        }
+        .progress-step.completed .progress-step-icon {
+            background: #07c160;
+            border-color: #07c160;
+            color: white;
+        }
+        .progress-step.current .progress-step-icon {
+            background: #07c160;
+            border-color: #07c160;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        .progress-step-text {
+            font-size: 11px;
+            color: #666;
+        }
+        .progress-step.current .progress-step-text {
+            color: #07c160;
+            font-weight: bold;
+        }
+        .progress-desc {
+            text-align: center;
+            padding: 10px;
+            background: #e6f7ef;
+            border-radius: 8px;
+            color: #07c160;
+            font-weight: 500;
+        }
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(7, 193, 96, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(7, 193, 96, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(7, 193, 96, 0);
+            }
+        }
+        /* FAQ */
+        .faq-section {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.6s;
+        }
+        .faq-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            text-align: center;
+        }
+        .faq-item {
+            border-bottom: 1px solid #eee;
+        }
+        .faq-question {
+            padding: 15px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: #333;
+        }
+        .faq-question::after {
+            content: '+';
+            font-size: 20px;
+            color: #07c160;
+            transition: transform 0.3s ease;
+        }
+        .faq-item.active .faq-question::after {
+            content: '-';
+        }
+        .faq-answer {
+            display: none;
+            padding: 0 0 15px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+        .contact {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.65s;
+        }
+        .contact h3 {
+            margin-bottom: 15px;
+        }
+        .wechat-info {
+            cursor: pointer;
+            color: #07c160;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .wechat-info:hover {
+            background: #e6f7ef;
+        }
+        /* 预约表单 */
+        .booking-section {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.7s;
+        }
+        .booking-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            text-align: center;
+        }
+        .booking-form {
+            display: grid;
+            gap: 15px;
+        }
+        .booking-form input, .booking-form select, .booking-form textarea {
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f5f7fa;
+            color: #333;
+            outline: none;
+        }
+        .booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus {
+            border-color: #07c160;
+            box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.1);
+        }
+        .booking-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .booking-form button {
+            padding: 14px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .booking-form button:hover {
+            background: #06ad56;
+        }
+        .disclaimer {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ffeeba;
+            font-size: 14px;
+            color: #856404;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.6s ease forwards 0.75s;
+        }
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            position: relative;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 90%;
+        }
+        .modal-content h4 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+        .close {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #333;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        /* 链接模态框的按钮 */
+        .link-list {
+            display: grid;
+            gap: 15px;
+            min-width: 280px;
+        }
+        .link-item {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f0f8ff;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #e6f0ff;
+            position: relative;
+            overflow: hidden;
+        }
+        .link-item:hover {
+            background: #e6f0ff;
+            transform: translateY(-2px);
+        }
+        .link-item .name {
+            font-weight: bold;
+            color: #1677ff;
+            margin-bottom: 5px;
+        }
+        .link-item .desc {
+            font-size: 13px;
+            color: #666;
+        }
+        /* 收款码模态框的4个窗口 */
+        .qrcode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .qrcode-item {
+            text-align: center;
+        }
+        .qrcode-item img {
+            width: 150px;
+            height: 150px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: zoom-in;
+            transition: all 0.3s ease;
+        }
+        .qrcode-item img:hover {
+            border-color: #07c160;
+            transform: scale(1.02);
+        }
+        .qrcode-item .name {
+            font-size: 14px;
+            color: #333;
+        }
+        /* 收款码放大模态框 */
+        #qrcodeZoomModal img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+        }
+        /* 回到顶部按钮 */
+        #backToTop {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: #07c160;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.3);
+            transition: all 0.3s ease;
+        }
+        #backToTop:hover {
+            background: #06ad56;
+            transform: translateY(-3px);
+        }
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .process-steps {
+                flex-wrap: wrap;
+            }
+            .process-steps::before {
+                display: none;
+            }
+            .step {
+                margin-bottom: 15px;
+                flex: 1 1 40%;
+            }
+            .qrcode-grid {
+                grid-template-columns: 1fr;
+            }
+            .payment-buttons {
+                flex-direction: column;
+            }
+            #backToTop {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>微信账号解封服务平台</h1>
+            <p>专业处理各类微信限制问题，安全可靠，快速响应</p>
+        </div>
+
+        <!-- 账号问题自测工具 -->
+        <div class="check-tool">
+            <h3>🔍 账号问题自测</h3>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">选择你的账号问题，快速了解解决方案</p>
+            <div class="check-options">
+                <div class="check-option" data-type="temp" data-price="100-300" data-time="1-3天">临时限制（聊天/朋友圈受限）</div>
+                <div class="check-option" data-type="full" data-price="300-500" data-time="3-5天">全功能限制（无法登录/使用）</div>
+                <div class="check-option" data-type="permanent" data-price="500-800" data-time="5-7天">永久封禁（账号被永久限制）</div>
+                <div class="check-option" data-type="payment" data-price="200-400" data-time="2-4天">支付限制（无法收付款）</div>
+            </div>
+            <div class="check-result" id="checkResult">
+                <p><strong>匹配结果：</strong><span id="resultText"></span></p>
+                <p><strong>预估保证金：</strong><span id="resultPrice"></span></p>
+                <p><strong>处理周期：</strong><span id="resultTime"></span></p>
+            </div>
+        </div>
+
+        <!-- 处理流程 -->
+        <div class="process-section">
+            <h3>📋 处理流程</h3>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-icon">1</div>
+                    <div class="step-text">咨询客服</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">2</div>
+                    <div class="step-text">支付保证金</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">3</div>
+                    <div class="step-text">提交账号</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">4</div>
+                    <div class="step-text">解封处理</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">5</div>
+                    <div class="step-text">退还保证金</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="service-list">
+            <div class="service-card" data-desc="适用于临时被限制聊天、朋友圈功能，一般1-3个工作日完成解封，解封后保证金全额退还。">
+                <h3>✅ 临时限制解封</h3>
+                <div class="price">收取保证金，解封成功全额退回</div>
+                <div class="service-desc">适用于临时被限制聊天、朋友圈功能，一般1-3个工作日完成解封，解封后保证金全额退还。</div>
+            </div>
+            <div class="service-card" data-desc="适用于全功能受限的账号，可恢复登录、支付等全部功能，处理周期3-5个工作日。">
+                <h3>✅ 全限制解封</h3>
+                <div class="price">收取保证金，解封成功全额退回</div>
+                <div class="service-desc">适用于全功能受限的账号，可恢复登录、支付等全部功能，处理周期3-5个工作日。</div>
+            </div>
+            <div class="service-card" data-desc="针对永久封禁的账号进行特殊申诉处理，成功率高，处理周期5-7个工作日。">
+                <h3>✅ 永久限制解封</h3>
+                <div class="price">收取保证金，解封成功全额退回</div>
+                <div class="service-desc">针对永久封禁的账号进行特殊申诉处理，成功率高，处理周期5-7个工作日。</div>
+            </div>
+        </div>
+
+        <!-- 收款按钮区域 -->
+        <div class="payment-section">
+            <h3>💳 付款入口</h3>
+            <div class="payment-buttons">
+                <button class="pay-btn link-btn" id="openLinkModal">机器人链接</button>
+                <button class="pay-btn qrcode-btn" id="openQrcodeModal">机器人付款码</button>
+            </div>
+            <p class="tip-text">如果机器人链接失效，请点击机器人付款码</p>
+        </div>
+
+        <!-- 进度查询 -->
+        <div class="query-section">
+            <h3>🔎 处理进度查询</h3>
+            <div class="query-form">
+                <input type="text" id="queryAccount" placeholder="输入你的账号/手机号" oninput="this.value = this.value.replace(/\D/g, '')">
+                <button id="queryBtn">查询进度</button>
+            </div>
+            <!-- 进度结果展示 -->
+            <div class="progress-result" id="progressResult">
+                <div class="progress-bar" id="progressBar">
+                    <!-- 动态生成进度步骤 -->
+                </div>
+                <div class="progress-desc" id="progressDesc"></div>
+            </div>
+        </div>
+
+        <!-- FAQ常见问题 -->
+        <div class="faq-section">
+            <h3>❓ 常见问题</h3>
+            <div class="faq-item">
+                <div class="faq-question">保证金多久能退还？</div>
+                <div class="faq-answer">账号成功解封后，我们会在24小时内将保证金全额退还到你的支付账户，无需你额外操作。</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">如果解封失败怎么办？</div>
+                <div class="faq-answer">如果我们无法帮你完成账号解封，会在确认结果后的24小时内将保证金全额返还，不会收取任何费用。</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">我需要提供什么信息？</div>
+                <div class="faq-answer">你只需要提供你的微信账号/绑定手机号，以及账号的问题描述即可，我们不会要求你提供密码。</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">处理期间我能登录账号吗？</div>
+                <div class="faq-answer">处理期间建议你不要尝试登录或操作账号，避免影响我们的申诉处理流程，处理完成后会通知你。</div>
+            </div>
+        </div>
+
+        <!-- 预约提交 -->
+        <div class="booking-section">
+            <h3>📝 在线预约服务</h3>
+            <p style="text-align: center; color: #666; margin-bottom: 15px; font-size: 14px;">客服不在线也可以先提交信息，我们会主动联系你</p>
+            <form class="booking-form" id="bookingForm">
+                <input type="text" name="phone" placeholder="你的手机号/微信号" oninput="this.value = this.value.replace(/\D/g, '')" required>
+                <select name="serviceType" required>
+                    <option value="">选择服务类型</option>
+                    <option value="temp">临时限制解封</option>
+                    <option value="full">全限制解封</option>
+                    <option value="permanent">永久限制解封</option>
+                    <option value="payment">支付限制解封</option>
+                </select>
+                <textarea name="desc" placeholder="简单描述你的账号问题"></textarea>
+                <button type="submit">提交预约</button>
+            </form>
+        </div>
+
+        <div class="contact">
+            <h3>📞 联系客服确认</h3>
+            <p>TT语音：<span class="wechat-info" id="wechatId">748879738</span></p>
+            <p style="font-size: 13px; color: #666; margin-top: 5px;">(点击TT语音账号可直接复制)</p>
+            <p>工作时间：周一至周日 9:00-23:00</p>
+            <p>付款后请主动联系客服提交账号信息</p>
+        </div>
+
+        <div class="disclaimer">
+            <strong>📌 规则说明：</strong><br>
+            1. 付款为服务保证金，具体金额请提前咨询客服；<br>
+            2. 账号成功解封后，将全额退还保证金；<br>
+            3. 账号无法解封，全额返还保证金；<br>
+            4. 中途主动放弃服务，保证金不予退还。
+        </div>
+    </div>
+
+    <!-- 机器人链接模态框 -->
+    <div id="linkModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h4>选择收款链接</h4>
+            <div class="link-list">
+                <div class="link-item" id="link1">
+                    <div class="name">泽柒收款</div>
+                    <div class="desc">微云软件工作室收款</div>
+                </div>
+                <div class="link-item" id="link2">
+                    <div class="name">雨夜收款</div>
+                    <div class="desc">备用收款通道</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 机器人付款码模态框 -->
+    <div id="qrcodeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h4>选择收款码付款</h4>
+            <div class="qrcode-grid">
+                <div class="qrcode-item">
+                    <img class="qrcode-img" src="https://github.com/user-attachments/assets/e2103888-221d-49a5-9bcf-403c224f9975" alt="收款码1" data-src="https://github.com/user-attachments/assets/e2103888-221d-49a5-9bcf-403c224f9975">
+                    <div class="name">收款码1</div>
+                </div>
+                <div class="qrcode-item">
+                    <img class="qrcode-img" src="https://github.com/user-attachments/assets/77a72c56-9660-497c-80f2-75343c9ceef9" alt="收款码2" data-src="https://github.com/user-attachments/assets/77a72c56-9660-497c-80f2-75343c9ceef9">
+                    <div class="name">收款码2</div>
+                </div>
+                <div class="qrcode-item">
+                    <img class="qrcode-img" src="https://github.com/user-attachments/assets/3ef58d95-0737-4431-a756-f88aa0ac05a8" alt="收款码3" data-src="https://github.com/user-attachments/assets/3ef58d95-0737-4431-a756-f88aa0ac05a8">
+                    <div class="name">收款码3</div>
+                </div>
+                <div class="qrcode-item">
+                    <img class="qrcode-img" src="https://github.com/user-attachments/assets/0665f185-95d7-407f-8fe2-042384cfe64b" alt="收款码4" data-src="https://github.com/user-attachments/assets/0665f185-95d7-407f-8fe2-042384cfe64b">
+                    <div class="name">收款码4</div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 13px; color: #999; margin-top: 15px;">你可以自己替换这4个收款码的图片哦，点击可以放大查看</p>
+        </div>
+    </div>
+
+    <!-- 收款码放大模态框 -->
+    <div id="qrcodeZoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <img id="zoomQrcode" src="" alt="放大的收款码">
+        </div>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <button id="backToTop" title="回到顶部">↑</button>
+
+    <!-- Toast提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==================== 进度配置区域 - 你只需要修改这里就可以更新用户进度 ====================
+        // 定义5个固定的进度阶段，按顺序来，不会打乱
+        const progressStages = [
+            { name: '提交信息', desc: '已提交账号信息，等待客服确认' },
+            { name: '客服确认', desc: '客服已确认信息，正在提交申诉' },
+            { name: '申诉处理', desc: '官方申诉处理中，预计1-2天完成' },
+            { name: '解封完成', desc: '账号解封完成，保证金正在退还' },
+            { name: '处理完成', desc: '全部流程完成，服务结束' }
+        ];
+
+        // 用户账号和对应的进度索引：
+        // 键是用户的账号/手机号，值是上面进度的索引（0=第一个阶段，4=最后一个阶段）
+        // 你只需要在这里添加新用户，然后随着处理进度，把索引从0逐步改成4就可以了
+        const userProgress = {
+            '13800138000': 0, // 新用户，刚提交信息
+            '13800138001': 1, // 客服已经确认了
+            '13800138002': 2, // 正在申诉处理中
+            '13800138003': 3, // 已经解封完成，退保证金中
+            '13800138004': 4, // 全部完成了
+            // 例子：新用户张三的账号是13900139000，刚加进来，你就加一行：'13900139000': 0,
+            // 过了1天，他到了客服确认阶段，你就把0改成1
+            // 再过2天，处理中，改成2，以此类推，循序渐进，不会乱
+        };
+        // ======================================================================================
+
+        // ==================== 收款账号配置 ====================
+        const paymentAccounts = {
+            // 第一个收款账号
+            account1: '#付款:泽柒(WWW221391)/微云软件工作室收款/001',
+            // 第二个收款账号
+            account2: '#付款:雨夜(XC221391)/收款/001'
+        };
+        // ===================================================
+
+        // 保存原标题，用于标签页切换
+        const originalTitle = document.title;
+
+        // 标签页切换优化
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                document.title = '等你回来处理账号哦~';
+            } else {
+                document.title = originalTitle;
+            }
+        });
+
+        // Toast提示函数
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 波纹效果
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            button.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // 给所有可点击元素加波纹效果
+        document.querySelectorAll('.check-option, .pay-btn, .link-item, .query-form button, .booking-form button').forEach(el => {
+            el.addEventListener('click', createRipple);
+        });
+
+        // 自测工具
+        document.querySelectorAll('.check-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除其他选中
+                document.querySelectorAll('.check-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                // 显示结果
+                const type = this.getAttribute('data-type');
+                const price = this.getAttribute('data-price');
+                const time = this.getAttribute('data-time');
+                const text = this.textContent;
+                
+                document.getElementById('resultText').textContent = text;
+                document.getElementById('resultPrice').textContent = price + '元';
+                document.getElementById('resultTime').textContent = time;
+                document.getElementById('checkResult').style.display = 'block';
+            });
+        });
+
+        // 服务卡片展开详情
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.addEventListener('click', function() {
+                this.classList.toggle('expanded');
+            });
+        });
+
+        // 模态框相关
+        const linkModal = document.getElementById('linkModal');
+        const qrcodeModal = document.getElementById('qrcodeModal');
+        const zoomModal = document.getElementById('qrcodeZoomModal');
+        
+        document.getElementById('openLinkModal').addEventListener('click', function() {
+            linkModal.style.display = 'flex';
+        });
+        document.getElementById('openQrcodeModal').addEventListener('click', function() {
+            qrcodeModal.style.display = 'flex';
+        });
+
+        // 收款码点击放大
+        document.querySelectorAll('.qrcode-img').forEach(img => {
+            img.addEventListener('click', function() {
+                zoomModal.style.display = 'flex';
+                document.getElementById('zoomQrcode').src = this.getAttribute('data-src');
+            });
+        });
+
+        // 模态框关闭
+        const closes = document.getElementsByClassName('close');
+        for(let i=0; i<closes.length; i++) {
+            closes[i].addEventListener('click', function() {
+                linkModal.style.display = 'none';
+                qrcodeModal.style.display = 'none';
+                zoomModal.style.display = 'none';
+            });
+        }
+
+        window.onclick = function(event) {
+            if (event.target == linkModal) {
+                linkModal.style.display = 'none';
+            }
+            if (event.target == qrcodeModal) {
+                qrcodeModal.style.display = 'none';
+            }
+            if (event.target == zoomModal) {
+                zoomModal.style.display = 'none';
+            }
+        }
+
+        // 收款链接点击 - 兼容浏览器拦截的情况
+        async function openPaymentAccount(account) {
+            try {
+                // 先尝试唤起微信
+                window.location.href = `weixin://dl/chat?${account}`;
+                // 同时自动复制账号到剪贴板，就算跳转失败，用户也能直接粘贴
+                await navigator.clipboard.writeText(account);
+                showToast('已为你复制收款账号，跳转微信中...');
+            } catch (err) {
+                // 如果跳转失败，也已经复制好了账号
+                await navigator.clipboard.writeText(account);
+                showToast('已复制收款账号，请手动打开微信粘贴搜索');
+            }
+            linkModal.style.display = 'none';
+        }
+
+        document.getElementById('link1').addEventListener('click', function() {
+            openPaymentAccount(paymentAccounts.account1);
+        });
+        document.getElementById('link2').addEventListener('click', function() {
+            openPaymentAccount(paymentAccounts.account2);
+        });
+
+        // 复制微信号
+        document.getElementById('wechatId').addEventListener('click', async function() {
+            const text = this.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('微信号已复制到剪贴板！');
+            } catch (err) {
+                showToast('复制失败，请手动复制');
+            }
+        });
+
+        // 进度查询功能
+        document.getElementById('queryBtn').addEventListener('click', function() {
+            const account = document.getElementById('queryAccount').value.trim();
+            if (!account) {
+                showToast('请输入你的账号');
+                return;
+            }
+
+            // 查找用户的进度
+            const stageIndex = userProgress[account];
+            if (stageIndex === undefined) {
+                showToast('未查询到该账号信息，请联系客服添加');
+                document.getElementById('progressResult').style.display = 'none';
+                return;
+            }
+
+            // 生成进度条
+            const progressBar = document.getElementById('progressBar');
+            progressBar.innerHTML = '';
+
+            progressStages.forEach((stage, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'progress-step';
+                
+                if (index < stageIndex) {
+                    stepDiv.classList.add('completed');
+                } else if (index === stageIndex) {
+                    stepDiv.classList.add('current');
+                }
+
+                stepDiv.innerHTML = `
+                    <div class="progress-step-icon">${index < stageIndex ? '✓' : index + 1}</div>
+                    <div class="progress-step-text">${stage.name}</div>
+                `;
+                progressBar.appendChild(stepDiv);
+            });
+
+            // 显示描述
+            document.getElementById('progressDesc').textContent = progressStages[stageIndex].desc;
+            document.getElementById('progressResult').style.display = 'block';
+        });
+
+        // 预约表单
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showToast('预约提交成功！我们会在2小时内联系你');
+            this.reset();
+        });
+
+        // FAQ折叠
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const item = this.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        // 回到顶部功能
+        const backToTopBtn = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 200) {
+                backToTopBtn.style.display = 'block';
+            } else {
+                backToTopBtn.style.display = 'none';
+            }
+        });
+
+        backToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
